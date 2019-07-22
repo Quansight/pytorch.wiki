@@ -17,3 +17,15 @@ Setup.py ==>
 # Torch C extension (bindings)
 Initialization of torch._C [Link](https://github.com/pytorch/pytorch/blob/14ecf92d4212996937a9a1ceadd2202bd828636e/torch/csrc/Module.cpp#L634)
 Notice the method list defined here and how methods are appended to the module [Link](https://github.com/pytorch/pytorch/blob/14ecf92d4212996937a9a1ceadd2202bd828636e/torch/csrc/Module.cpp#L615)
+
+Implementation of torch.tensor
+
+[Important Link](http://blog.christianperone.com/2018/03/pytorch-internal-architecture-tour/#storage)
+
+1. Import TH/TH.h [link](https://github.com/pytorch/pytorch/blob/14ecf92d4212996937a9a1ceadd2202bd828636e/torch/csrc/Module.cpp#L11)
+2. Import ATen/Aten.h [link](https://github.com/pytorch/pytorch/blob/14ecf92d4212996937a9a1ceadd2202bd828636e/torch/csrc/Module.cpp#L13)
+
+
+Torch Random Number Generators 
+1. https://github.com/pytorch/pytorch/blob/14ecf92d4212996937a9a1ceadd2202bd828636e/torch/csrc/Generator.cpp#L46
+
