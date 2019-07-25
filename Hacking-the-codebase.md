@@ -24,6 +24,8 @@ Notice the method list defined here and how methods are appended to the module [
 
 ## Implementation of torch.tensor
 Check implementation of torch.tensor() i.e. (__init__())
+1. Tensor https://github.com/pytorch/pytorch/blob/e8ad167211e09b1939dcb4f462d3f03aa6a6f08a/torch/tensor.py#L20
+2. _TensorBase https://github.com/pytorch/pytorch/blob/e8ad167211e09b1939dcb4f462d3f03aa6a6f08a/torch/csrc/autograd/python_variable.cpp#L588
 
 ## Implementation of torch.tensor operators
 See the section on `torch._C.VariableFunctions.add. THPVariable_add` in Edward's [post](http://blog.ezyang.com/2019/05/pytorch-internals/)
