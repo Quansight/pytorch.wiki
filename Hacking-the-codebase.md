@@ -18,14 +18,23 @@ Setup.py ==>
 Initialization of torch._C [Link](https://github.com/pytorch/pytorch/blob/14ecf92d4212996937a9a1ceadd2202bd828636e/torch/csrc/Module.cpp#L634)
 Notice the method list defined here and how methods are appended to the module [Link](https://github.com/pytorch/pytorch/blob/14ecf92d4212996937a9a1ceadd2202bd828636e/torch/csrc/Module.cpp#L615)
 
-
+Other modules/objects from C extension:
+1. torch._C._functions
+2. torch._C._EngineBase
+3. torch._C._FunctionBase
+4. torch._C._LegacyVariableBase
+5. torch._C._CudaEventBase
+6. torch._C._CudaStreamBase
+7. torch._C.Generator
+8. "torch._C." THPStorageBaseStr // Note the ""
+9. torch._C._PtrWrapper
 
 * [Important Link](http://blog.christianperone.com/2018/03/pytorch-internal-architecture-tour/#storage)
 
 ## Implementation of torch.tensor
 Check implementation of torch.tensor() i.e. (__init__())
 1. Tensor https://github.com/pytorch/pytorch/blob/e8ad167211e09b1939dcb4f462d3f03aa6a6f08a/torch/tensor.py#L20
-2. _TensorBase https://github.com/pytorch/pytorch/blob/e8ad167211e09b1939dcb4f462d3f03aa6a6f08a/torch/csrc/autograd/python_variable.cpp#L588
+2. _TensorBase : Note this is an object added via `PyModule_AddObject` https://github.com/pytorch/pytorch/blob/e8ad167211e09b1939dcb4f462d3f03aa6a6f08a/torch/csrc/autograd/python_variable.cpp#L588
 
 ## Implementation of torch.tensor operators
 See the section on `torch._C.VariableFunctions.add. THPVariable_add` in Edward's [post](http://blog.ezyang.com/2019/05/pytorch-internals/)
