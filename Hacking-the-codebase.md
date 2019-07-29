@@ -36,6 +36,10 @@ Check implementation of torch.tensor() i.e. (__init__())
 1. Tensor https://github.com/pytorch/pytorch/blob/e8ad167211e09b1939dcb4f462d3f03aa6a6f08a/torch/tensor.py#L20
 2. _TensorBase : Note this is an object added via `PyModule_AddObject` https://github.com/pytorch/pytorch/blob/e8ad167211e09b1939dcb4f462d3f03aa6a6f08a/torch/csrc/autograd/python_variable.cpp#L588
 
+Note:
+`torch.autograd.Variable` class was used before  PyTorch v0.4.0. Now Variable class has been deprecated. torch.autograd.Variable and torch.Tensor and the same now.
+https://pytorch.org/blog/pytorch-0_4_0-migration-guide/
+
 ## Implementation of torch.tensor operators
 See the section on `torch._C.VariableFunctions.add. THPVariable_add` in Edward's [post](http://blog.ezyang.com/2019/05/pytorch-internals/)
 
@@ -46,3 +50,5 @@ See the section on `torch._C.VariableFunctions.add. THPVariable_add` in Edward's
 Torch Random Number Generators 
 1. https://github.com/pytorch/pytorch/blob/14ecf92d4212996937a9a1ceadd2202bd828636e/torch/csrc/Generator.cpp#L46
 
+# Autograd
+https://github.com/pytorch/pytorch/blob/master/docs/source/notes/autograd.rst
