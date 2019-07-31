@@ -43,6 +43,10 @@ https://pytorch.org/blog/pytorch-0_4_0-migration-guide/
 ## Implementation of torch.tensor operators
 See the section on `torch._C.VariableFunctions.add. THPVariable_add` in Edward's [post](http://blog.ezyang.com/2019/05/pytorch-internals/)
 
+
+Adding to this take a look at https://github.com/pytorch/pytorch/tree/master/torch/csrc/autograd
+In the `torch/csrc/autograd` directory another folder called `generated` is created that contains all Python methods associated with `torch.Tensor`.
+
 1. Import TH/TH.h [link](https://github.com/pytorch/pytorch/blob/14ecf92d4212996937a9a1ceadd2202bd828636e/torch/csrc/Module.cpp#L11)
 2. Import ATen/Aten.h [link](https://github.com/pytorch/pytorch/blob/14ecf92d4212996937a9a1ceadd2202bd828636e/torch/csrc/Module.cpp#L13)
 
