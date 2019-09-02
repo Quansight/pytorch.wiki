@@ -56,3 +56,12 @@ Torch Random Number Generators
 
 # Autograd
 https://github.com/pytorch/pytorch/blob/master/docs/source/notes/autograd.rst
+
+# Module.cpp
+
+THPModule_initNames
+THPModule_initExtension => Callback for python part. Used for additional initialization of python classes
+
+```
+void THPAutograd_initFunctions()
+```
