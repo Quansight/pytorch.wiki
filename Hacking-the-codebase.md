@@ -65,3 +65,6 @@ THPModule_initExtension => Callback for python part. Used for additional initial
 ```
 void THPAutograd_initFunctions()
 ```
+
+What is there in `copy_utils.h`?
+Check `THPInsertStorageCopyFunction`
