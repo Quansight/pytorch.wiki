@@ -80,3 +80,7 @@ Check `THPInsertStorageCopyFunction`
 7. THPQSchemeType
 8. THPSizeType
 9. THPFInfoType
+
+# Tools Directory 
+
+`tools` directory is the most important one if you want to hack the Pytorch codebase. A lot of majic happens here i.e. `code generation` . 
