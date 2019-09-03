@@ -83,4 +83,4 @@ Check `THPInsertStorageCopyFunction`
 
 # Tools Directory 
 
-`tools` directory is the most important one if you want to hack the Pytorch codebase. A lot of majic happens here i.e. `code generation` . 
+`tools` directory is the most important one if you want to hack the Pytorch codebase. A lot of magic happens here i.e. `code generation` . 
