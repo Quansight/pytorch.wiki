@@ -68,3 +68,15 @@ void THPAutograd_initFunctions()
 
 What is there in `copy_utils.h`?
 Check `THPInsertStorageCopyFunction`
+
+# Python Types (PyTypeObject)
+
+1. THPDtypeType
+2. THPDeviceType
+3. THPMemoryFormatType
+4. THPLayoutType
+5. THPGeneratorType
+6. THPWrapperType
+7. THPQSchemeType
+8. THPSizeType
+9. THPFInfoType
