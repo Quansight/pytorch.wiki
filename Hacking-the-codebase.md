@@ -81,6 +81,9 @@ Check `THPInsertStorageCopyFunction`
 8. THPSizeType
 9. THPFInfoType
 
+
+** Note: THPWrapperType is different from THPVariableType in the way that THPVariableType is used for recording autograd properties on Tensors whereas THPWrapperType is just a method to access Tensors in case of Distributed. More to be clear later.  (Someone please Verify )**
+
 # Tools Directory 
 
 `tools` directory is the most important one if you want to hack the Pytorch codebase. A lot of magic happens here i.e. `code generation` . 
