@@ -84,3 +84,11 @@ Check `THPInsertStorageCopyFunction`
 # Tools Directory 
 
 `tools` directory is the most important one if you want to hack the Pytorch codebase. A lot of magic happens here i.e. `code generation` . 
+
+`Module.cpp` lists the functions to be injected([link](https://github.com/pytorch/pytorch/blob/791347642b637ca5769998f5d95f597cb8f81d18/torch/csrc/Module.cpp#L609)). Note the method lists are marked `extern`.
+
+Also look at [line](https://github.com/pytorch/pytorch/blob/791347642b637ca5769998f5d95f597cb8f81d18/tools/autograd/templates/python_variable_methods.cpp#L737)
+* This line `${py_methods}` is replaced by the generated code.
+* The code above `${py_methods}` dictates how the code is generated.
+* The code below `${${py_methods}` dictates the list of `variable_methods[]` that would be injected into `torch` module and `_tensorImpl` type.
+* Note all the code in directory [`tools/autograd/templates`](https://github.com/pytorch/pytorch/blob/master/tools/autograd/templates) gets placed in `csrc/autograd/generated` directory. So whenever, you are not sure where the code comes from in `csrc` directory, check for `generated` in headers. This means you need to look into `tools` directory.
