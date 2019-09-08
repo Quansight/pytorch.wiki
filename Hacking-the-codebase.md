@@ -95,3 +95,9 @@ Also look at [line](https://github.com/pytorch/pytorch/blob/791347642b637ca57699
 * The code above `${py_methods}` dictates how the code is generated.
 * The code below `${${py_methods}` dictates the list of `variable_methods[]` that would be injected into `torch` module and `_tensorImpl` type.
 * Note all the code in directory [`tools/autograd/templates`](https://github.com/pytorch/pytorch/blob/master/tools/autograd/templates) gets placed in `csrc/autograd/generated` directory. So whenever, you are not sure where the code comes from in `csrc` directory, check for `generated` in headers. This means you need to look into `tools` directory.
+
+
+# Torch variable methods implementation
+
+Torch uses C++ for checking function signature.
+[Link](https://github.com/pytorch/pytorch/blob/master/torch/csrc/utils/python_arg_parser.cpp#L323) . This is where we add our torch function.
