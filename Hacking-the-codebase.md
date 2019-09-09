@@ -102,6 +102,21 @@ Also look at [line](https://github.com/pytorch/pytorch/blob/791347642b637ca57699
 Torch uses C++ for checking function signature.
 [Link](https://github.com/pytorch/pytorch/blob/master/torch/csrc/utils/python_arg_parser.cpp#L323) . This is where we add our torch function.
 
+We generate the Pydefs in `torch/csrc/autograd/generated` directory.
+Here we check for the function signature.
+Next we build a parser to store the signature.
+Next we dispatch the functions.
+Next we wrap the result and return.
+
+## Parser works as follows
+
+
+## Dispatch works as follows:
+Release the GIL 
+Next call Tensor APIs. ** Note : Here its not a torch.Tensor but at::Tensor
+Now you are in C++ land. 
+Now you can use Ezyang's blog to explore C++ land. For `torch_function`, I am currently not bothered about C++ land, i.e. ATen, Legacy functions and Generic functions.
+
 # Difference between torch functions and variable methods
 
 *Torch function*
