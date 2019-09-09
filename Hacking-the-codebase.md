@@ -101,3 +101,58 @@ Also look at [line](https://github.com/pytorch/pytorch/blob/791347642b637ca57699
 
 Torch uses C++ for checking function signature.
 [Link](https://github.com/pytorch/pytorch/blob/master/torch/csrc/utils/python_arg_parser.cpp#L323) . This is where we add our torch function.
+
+# Difference between torch functions and variable methods
+
+*Torch function*
+```c++
+static PyObject * THPVariable_mean(PyObject* self_, PyObject* args, PyObject* kwargs)
+{
+  HANDLE_TH_ERRORS
+  std::cout << "hello world! from function mean" << std::endl;
+  static PythonArgParser parser({
+    "mean(Tensor input, *, ScalarType? dtype=None)",
+    "mean(Tensor input, IntArrayRef[1] dim, bool keepdim=False, *, ScalarType? dtype=None, Tensor out=None)",
+  }, /*traceable=*/true);
+
+  ParsedArgs<5> parsed_args;
+  auto r = parser.parse(args, kwargs, parsed_args);
+
+  if (r.idx == 0) {
+    return wrap(dispatch_mean(r.tensor(0), r.scalartypeOptional(1)));
+  } else if (r.idx == 1) {
+    if (r.isNone(4)) {
+      return wrap(dispatch_mean(r.tensor(0), r.intlist(1), r.toBool(2), r.scalartypeOptional(3)));
+    } else {
+      return wrap(dispatch_mean(r.tensor(0), r.intlist(1), r.toBool(2), r.scalartypeOptional(3), r.tensor(4)));
+    }
+  }
+  Py_RETURN_NONE;
+  END_HANDLE_TH_ERRORS
+}
+```
+
+
+*Variable Methods*
+```c++
+static PyObject * THPVariable_mean(PyObject* self_, PyObject* args, PyObject* kwargs)
+{
+  HANDLE_TH_ERRORS
+  std::cout << "hello world! from mean" << std::endl;
+  static PythonArgParser parser({
+    "mean(*, ScalarType? dtype=None)",
+    "mean(IntArrayRef[1] dim, bool keepdim=False, *, ScalarType? dtype=None)",
+  }, /*traceable=*/true);
+  auto& self = reinterpret_cast<THPVariable*>(self_)->cdata;
+  ParsedArgs<4> parsed_args;
+  auto r = parser.parse(args, kwargs, parsed_args);
+
+  if (r.idx == 0) {
+    return wrap(dispatch_mean(self, r.scalartypeOptional(0)));
+  } else if (r.idx == 1) {
+    return wrap(dispatch_mean(self, r.intlist(0), r.toBool(1), r.scalartypeOptional(2)));
+  }
+  Py_RETURN_NONE;
+  END_HANDLE_TH_ERRORS
+}
+```
