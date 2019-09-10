@@ -171,3 +171,6 @@ static PyObject * THPVariable_mean(PyObject* self_, PyObject* args, PyObject* kw
   END_HANDLE_TH_ERRORS
 }
 ```
+
+
+# NOTE: https://github.com/pytorch/pytorch/blob/a8d4bb34eaa76a3de6edf5477db8c42578473179/torch/csrc/utils/python_arg_parser.cpp#L580 is not called when the same function is called again. I believe that the signatures are stored already.
