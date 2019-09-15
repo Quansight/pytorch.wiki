@@ -193,6 +193,31 @@ static PyObject * THPVariable_mean(PyObject* self_, PyObject* args, PyObject* kw
 }
 
 ```
+# PythonArgParser::raw_parse2
+```cpp
+PythonArgs PythonArgParser::raw_parse2(PyObject* args, PyObject* kwargs, PyObject* parsed_args[]) {
+  std::cout << "In PythonArgParser::raw_parse" << std::endl;
+  if (signatures_.size() == 1) {
+    auto& signature = signatures_[0];
+    signature.parse2(args, kwargs, parsed_args, true);
+    auto x =  PythonArgs(0, traceable, signature, parsed_args);
+    return x;
+  }
+
+  int i = 0;
+  for (auto& signature : signatures_) {
+    if (signature.parse2(args, kwargs, parsed_args, false)) {
+      auto x = PythonArgs(i, traceable, signature, parsed_args);
+      return x;
+    }
+    i++;
+  }
+
+  print_error(args, kwargs, parsed_args);
+}
+```
+
+# Function_signature::parse2
 
 ```cpp
 bool FunctionSignature::parse2(PyObject* args, PyObject* kwargs, PyObject* dst[],
