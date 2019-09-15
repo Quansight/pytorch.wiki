@@ -260,6 +260,7 @@ PythonArgs PythonArgParser::raw_parse2(PyObject* args, PyObject* kwargs, PyObjec
 
 # Function_signature::parse2
 
+Here all the signatures are validated from args and kwargs. Add a check if we detect a tensor like PyObject with torch_function defined. Then collect all such arguments in an overloaded_args and overloaded_types list. Note that the inserting into overloaded_args list needs to check subclass.
 ```cpp
 bool FunctionSignature::parse2(PyObject* args, PyObject* kwargs, PyObject* dst[],
                               bool raise_exception) {
