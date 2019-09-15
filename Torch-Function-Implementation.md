@@ -193,6 +193,18 @@ static PyObject * THPVariable_mean(PyObject* self_, PyObject* args, PyObject* kw
 }
 
 ```
+
+```
+template<int N>
+inline PythonArgs PythonArgParser::parse2(PyObject* args, PyObject* kwargs, ParsedArgs<N>& dst) {
+  if (N < max_args) {
+    throw ValueError("PythonArgParser: dst ParsedArgs buffer does not have enough capacity, expected %d (got %d)",
+        (int)max_args, N);
+  }
+  return raw_parse2(args, kwargs, dst.args);
+}
+```
+
 # PythonArgParser::raw_parse2
 ```cpp
 PythonArgs PythonArgParser::raw_parse2(PyObject* args, PyObject* kwargs, PyObject* parsed_args[]) {
