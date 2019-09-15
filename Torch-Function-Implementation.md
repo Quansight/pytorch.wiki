@@ -162,3 +162,138 @@ The benchmark code was added in [this commit](https://github.com/prasunanand/pyt
 
 In `torch/crsc/autograd/generated/python_torch_functions.cpp` we try to inject our code.
 
+
+```cpp
+static PyObject * THPVariable_mean(PyObject* self_, PyObject* args, PyObject* kwargs)
+{
+  HANDLE_TH_ERRORS
+  std::cout << "hello world from mean!" << std::endl;
+  static PythonArgParser parser({
+    "mean(Tensor input, *, ScalarType? dtype=None)",
+    "mean(Tensor input, IntArrayRef[1] dim, bool keepdim=False, *, ScalarType? dtype=None, Tensor out=None)",
+  }, /*traceable=*/true);
+
+  ParsedArgs<5> parsed_args;
+  auto r = parser.parse2(args, kwargs, parsed_args); 
+  
+  # check if r.torch_function_dispatch == true and then look for r.tensor_like.HANDLED_FUNCTIONS[r.function_name]
+  # return call(r.tensor_like[r.function_name], args, kwargs);
+
+  if (r.idx == 0) {
+    return wrap(dispatch_mean(r.tensor(0), r.scalartypeOptional(1)));
+  } else if (r.idx == 1) {
+    if (r.isNone(4)) {
+      return wrap(dispatch_mean(r.tensor(0), r.intlist(1), r.toBool(2), r.scalartypeOptional(3)));
+    } else {
+      return wrap(dispatch_mean(r.tensor(0), r.intlist(1), r.toBool(2), r.scalartypeOptional(3), r.tensor(4)));
+    }
+  }
+  Py_RETURN_NONE;
+  END_HANDLE_TH_ERRORS
+}
+
+```
+
+```cpp
+bool FunctionSignature::parse2(PyObject* args, PyObject* kwargs, PyObject* dst[],
+                              bool raise_exception) {
+  std::cout << "FunctionSignature::parse2, Trying to find out torch_Function" << std::endl;
+  auto nargs = PyTuple_GET_SIZE(args);
+  std::cout << "nargs ->" << nargs << std::endl;
+  ssize_t remaining_kwargs = kwargs ? PyDict_Size(kwargs) : 0;
+  ssize_t arg_pos = 0;
+  bool allow_varargs_intlist = false;
+
+  // if there is a single positional IntArrayRef argument, i.e. expand(..), view(...),
+  // allow a var-args style IntArrayRef, so expand(5,3) behaves as expand((5,3))
+  if (max_pos_args == 1 && params[0].type_ == ParameterType::INT_LIST) {
+    allow_varargs_intlist = true;
+  }
+
+  if (nargs > max_pos_args && !allow_varargs_intlist) {
+    if (raise_exception) {
+      // foo() takes takes 2 positional arguments but 3 were given
+      extra_args(*this, nargs);
+    }
+    return false;
+  }
+
+  int i = 0;
+  for (auto& param : params) {
+    PyObject* obj = nullptr;
+    bool is_kwd = false;
+    if (arg_pos < nargs) {
+      // extra positional args given after single positional IntArrayRef arg
+      if (param.keyword_only) {
+        if (raise_exception) {
+          extra_args(*this, nargs);
+        }
+        return false;
+      }
+      obj = PyTuple_GET_ITEM(args, arg_pos);
+    } else if (kwargs) {
+      obj = PyDict_GetItem(kwargs, param.python_name);
+      for (PyObject *numpy_name: param.numpy_python_names) {
+        if (obj) {
+          break;
+        }
+        obj = PyDict_GetItem(kwargs, numpy_name);
+      }
+      is_kwd = true;
+    }
+
+    if ((!obj && param.optional) || (obj == Py_None && param.allow_none)) {
+      dst[i++] = nullptr;
+    } else if (!obj) {
+      if (raise_exception) {
+        // foo() missing 1 required positional argument: "b"
+        missing_args(*this, i);
+      }
+      return false;
+    } else if (param.check2(obj, args, kwargs)) {
+      dst[i++] = obj;
+    // XXX: the Variable check is necessary because sizes become tensors when
+    // tracer is enabled. This behavior easily leads to ambiguities, and we
+    // should avoid having complex signatures that make use of it...
+    } else if (allow_varargs_intlist && arg_pos == 0 && !is_kwd &&
+               THPUtils_checkIndex(obj)) {
+      // take all positional arguments as this parameter
+      // e.g. permute(1, 2, 3) -> permute((1, 2, 3))
+      dst[i++] = args;
+      arg_pos = nargs;
+      continue;
+    } else if (raise_exception) {
+      if (is_kwd) {
+        // foo(): argument 'other' must be str, not int
+        throw TypeError("%s(): argument '%s' must be %s, not %s",
+            name.c_str(), param.name.c_str(), param.type_name().c_str(),
+            Py_TYPE(obj)->tp_name);
+      } else {
+        // foo(): argument 'other' (position 2) must be str, not int
+        throw TypeError("%s(): argument '%s' (position %d) must be %s, not %s",
+            name.c_str(), param.name.c_str(), arg_pos + 1,
+            param.type_name().c_str(), Py_TYPE(obj)->tp_name);
+      }
+    } else {
+      return false;
+    }
+
+    if (!is_kwd) {
+      arg_pos++;
+    } else if (obj) {
+      remaining_kwargs--;
+    }
+  }
+
+  if (remaining_kwargs > 0) {
+    if (raise_exception) {
+      // foo() got an unexpected keyword argument "b"
+      extra_kwargs(*this, kwargs, nargs);
+    }
+    return false;
+  }
+
+  return true;
+}
+```
+
