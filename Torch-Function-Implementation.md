@@ -194,6 +194,8 @@ static PyObject * THPVariable_mean(PyObject* self_, PyObject* args, PyObject* kw
 
 ```
 
+
+# Parse2
 ```
 template<int N>
 inline PythonArgs PythonArgParser::parse2(PyObject* args, PyObject* kwargs, ParsedArgs<N>& dst) {
@@ -204,8 +206,35 @@ inline PythonArgs PythonArgParser::parse2(PyObject* args, PyObject* kwargs, Pars
   return raw_parse2(args, kwargs, dst.args);
 }
 ```
+# PythonArgParser ctor
+
+```cpp
+
+PythonArgParser::PythonArgParser(std::vector<std::string> fmts, bool traceable)
+ : max_args(0)
+ , traceable(traceable)
+{
+  std::cout << "fmts is => " << fmts << std::endl;
+  for (auto& fmt : fmts) {
+    std::cout << "fmt=> " << fmt << std::endl;
+    signatures_.emplace_back(fmt);
+  }
+  for (auto& signature : signatures_) {
+    if (signature.max_args > max_args) {
+      max_args = signature.max_args;
+    }
+  }
+  if (signatures_.size() > 0) {
+    function_name = signatures_[0].name;
+    std::cout << "function_name is => " << function_name << std::endl;
+  }
+}
+
+```
+
 
 # PythonArgParser::raw_parse2
+
 ```cpp
 PythonArgs PythonArgParser::raw_parse2(PyObject* args, PyObject* kwargs, PyObject* parsed_args[]) {
   std::cout << "In PythonArgParser::raw_parse" << std::endl;
