@@ -364,3 +364,82 @@ bool FunctionSignature::parse2(PyObject* args, PyObject* kwargs, PyObject* dst[]
 }
 ```
 
+# Code Generation for Python Bindings
+
+Once you have it figured out you need to look into [`gen_python_functions.py`](https://github.com/pytorch/pytorch/blob/master/tools/autograd/gen_python_functions.py)
+
+```python
+
+PY_VARIABLE_METHOD_VARARGS = CodeTemplate("""\
+static PyObject * ${pycname}(PyObject* self_, PyObject* args, PyObject* kwargs)
+{
+  HANDLE_TH_ERRORS
+  std::cout << "hello world!" << std::endl;   // added this to check
+  static PythonArgParser parser({
+    ${signatures}
+  }, /*traceable=*/${traceable});
+  ${unpack_self}
+  ParsedArgs<${max_args}> parsed_args;
+  auto r = parser.parse(args, kwargs, parsed_args);
+  ${declare_namedtuple_return_types}
+  ${dispatch}                                 // modify dispatch to check for torch function and call torch
+                                              // function or use central dispatch machinery. See the example
+                                              // below
+  Py_RETURN_NONE;
+  END_HANDLE_TH_ERRORS
+}
+""")
+
+PY_VARIABLE_METHOD_NOARGS = CodeTemplate("""\
+static PyObject * ${pycname}(PyObject* self_, PyObject* args)
+{
+  HANDLE_TH_ERRORS
+  ${declare_namedtuple_return_types}
+  ${unpack_self}
+  return wrap(${namedtuple_return_type}${dispatch_name}(${actuals}));
+  END_HANDLE_TH_ERRORS
+}
+""")
+
+```
+
+Now we would need to modify `${dispatch}` . 
+
+```cpp
+static PyObject * THPVariable_mean(PyObject* self_, PyObject* args, PyObject* kwargs)
+{
+  HANDLE_TH_ERRORS
+  std::cout << "hello world from mean!" << std::endl;
+  static PythonArgParser parser({
+    "mean(Tensor input, *, ScalarType? dtype=None)",
+    "mean(Tensor input, IntArrayRef[1] dim, bool keepdim=False, *, ScalarType? dtype=None, Tensor out=None)",
+  }, /*traceable=*/true);
+
+  ParsedArgs<5> parsed_args;
+  auto r = parser.parse2(args, kwargs, parsed_args);
+  std::cout << "parsed and got r" << std::endl;
+
+  if(r.has_torch_function()){
+    std::cout << "Found torch_function" << std::endl;
+    PyObject* handled_functions = maybe_get_attr(r.get_overloaded_arg(0), "__torch_function__");
+    // How to get handled_functions[get torch.mean]
+    return PyObject_CallFunctionObjArgs(handled_functions, PyUnicode_FromString(r.get_func_name().data()), args, kwargs, NULL);
+  }
+  else{
+    std::cout << "Not found torch_function" << std::endl;
+    if (r.idx == 0) {
+      return wrap(dispatch_mean(r.tensor(0), r.scalartypeOptional(1)));
+    } else if (r.idx == 1) {
+      if (r.isNone(4)) {
+        return wrap(dispatch_mean(r.tensor(0), r.intlist(1), r.toBool(2), r.scalartypeOptional(3)));
+      } else {
+        return wrap(dispatch_mean(r.tensor(0), r.intlist(1), r.toBool(2), r.scalartypeOptional(3), r.tensor(4)));
+      }
+    }
+  }
+  Py_RETURN_NONE;
+  END_HANDLE_TH_ERRORS
+}
+```
+The goal here is to generate something like the code snippet provided above.
+
