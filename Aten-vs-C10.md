@@ -38,3 +38,12 @@ Here we overload all the operators like =, and, <<, depending on the type of Ten
 
 
 ## ThreadPool Implementation
+
+## Operator Registration
+
+https://github.com/pytorch/pytorch/blob/master/aten/src/ATen/core/op_registration/op_registration.h
+
+Things to care about:
+1. Operator
+2. Schema
+3. Kernel
