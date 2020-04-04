@@ -15,7 +15,7 @@ The first step is to ask an admin (Pearu/Sameer/Dharhas) to add you
 to the `docker` group on QGPU1. Once you're on this group, find the
 Amazon ECR API access keys on the facebook quip document. `Docker`
 and `nvidia-docker` are already installed so you need not install
-them.
+them. Install `awscli` from `conda`: `conda install -c conda-forge awscli`.
 
 Then install the Amazon ECR client for your user from [here](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ECS_CLI_installation.html).
 Then run `aws ecr get-login` which will prompt you for login
