@@ -9,5 +9,5 @@ To enable SSH on a given job, you can go to the CircleCI job you'd like to re-ru
 
 After this, the job will restart, and there will be an extra step in the job, named "Enable SSH". Expanding this will reveal instructions and an IP address/port for connecting to the CI job.
 
-## Getting into the Docker image
-Once the job has re-run, you may need to wait a bit before the Docker container where the CI will run is up. Once it is, you can type `docker ps` to get the name of the container, and then do `docker exec -it <image-name> /bin/bash` to drop into a shell inside the Docker container. This will allow you to play around and reproduce the error.
+## Getting into the Docker container
+Once the job has re-run, you may need to wait a bit before the Docker container where the CI will run is up. Once it is, you can type `docker ps` to get the name of the container, and then do `docker exec -it <container-name> /bin/bash` to drop into a shell inside the Docker container. This will allow you to play around and reproduce the error.
