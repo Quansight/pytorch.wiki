@@ -11,3 +11,11 @@ After this, the job will restart, and there will be an extra step in the job, na
 
 ## Getting into the Docker container
 Once the job has re-run, you may need to wait a bit before the Docker container where the CI will run is up. Once it is, you can type `docker ps` to get the name of the container, and then do `docker exec -it <container-name> /bin/bash` to drop into a shell inside the Docker container. This will allow you to play around and reproduce the error.
+
+## Windows
+Windows CircleCI jobs do not use docker containers. Instead, you need to run a bat script to bring up the environment. After you ssh into the machine, run:
+```bash
+> cd project  # This is where the PyTorch source tree is found
+> .\build\win_tmp\ci_scripts\pytorch_env_restore.bat
+```
+Now you can rerun tests to reproduce errors. The Windows jobs come with vim and nano installed, but they don't seem to work properly, so editing files might be difficult.
