@@ -18,4 +18,9 @@ Windows CircleCI jobs do not use docker containers. Instead, you need to run a b
 > cd project  # This is where the PyTorch source tree is found
 > .\build\win_tmp\ci_scripts\pytorch_env_restore.bat
 ```
-Now you can rerun tests to reproduce errors. The Windows jobs come with vim and nano installed, but they don't seem to work properly, so editing files might be difficult.
+Now you can rerun tests to reproduce errors.
+
+The Windows jobs come with vim and nano installed, but they don't seem to work properly. Instead, you can run vim from a local terminal to edit files through scp. The IP address and port number used here should be the same as those used to ssh into the CI job.
+```bash
+> vim scp://{IP address}:{port number}//Users/circleci/{path to file}
+```
