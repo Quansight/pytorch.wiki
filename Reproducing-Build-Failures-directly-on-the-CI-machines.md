@@ -22,5 +22,5 @@ Now you can rerun tests to reproduce errors.
 
 The Windows jobs come with vim and nano installed, but they don't seem to work properly. Instead, you can run vim from a local terminal to edit files through scp. The IP address and port number used here should be the same as those used to ssh into the CI job.
 ```bash
-> vim scp://{IP address}:{port number}//Users/circleci/{path to file}
+> vim scp://{IP address}:{port number}//Users/circleci/project/{path to file}
 ```
