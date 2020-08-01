@@ -16,7 +16,7 @@ Once the job has re-run, you may need to wait a bit before the Docker container 
 Windows CircleCI jobs do not use docker containers. Instead, you need to run a bat script to bring up the environment. After you ssh into the machine, run:
 ```bash
 > cd project  # This is where the PyTorch source tree is found
-> .\build\win_tmp\ci_scripts\pytorch_env_restore.bat
+> .\build\win_tmp\ci_scripts\pytorch_env_restore.bat  # This file may not appear until the CI job has been running for several minutes
 ```
 Now you can rerun tests to reproduce errors.
 
